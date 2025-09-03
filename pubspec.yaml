@@ -59,10 +59,10 @@ flutter:
   uses-material-design: true
 
   # To add assets to your application, add an assets section, like this:
-   assets:
-     - res/api/mbti.json
-     - res/api/test1.json
-     - res/api/test2.json
+assets:
+  - res/api/mbti.json
+  - res/api/test1.json
+  - res/api/test2.json
 
 
   # An image asset can refer to one or more resolution-specific "variants", see
