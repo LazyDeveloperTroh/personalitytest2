@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../detail/detail_page.dart';
 
 class QuestionPage extends StatefulWidget {
   final String question;
@@ -78,16 +79,25 @@ class _QuestionPage extends State<QuestionPage> {
                   ),
                   selectNumber == -1
                     ? Container()
-                      : ElevatedButton(
-                        onPressed: () {
-                          // 결과 페이지로 이동하기
-                        },
-                        child: const Text('성격보기')
-                  )
+                      : SafeArea(
+                        child: ElevatedButton(
+                            onPressed: () {
+                              // 결과 페이지로 이동하기
+                              Navigator.of(context)
+                                  .pushReplacement(MaterialPageRoute(builder: (context) {
+                                return DetailPage(
+                                  answer: questions['answer'][selectNumber],
+                                  question: questions['question'],
+                                );
+                              }));
+                            },
+                            child: const Text('성격보기')
+                        ))
                 ],
               ),
             );
           }
+
           else if(snapshot.hasError) {
             return Padding(
               padding: const EdgeInsets.all(8.0),
