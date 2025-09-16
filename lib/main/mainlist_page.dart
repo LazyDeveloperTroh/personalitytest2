@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'dart:convert';
 import '../sub/question_page.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
+import 'package:firebase_remote_config/firebase_remote_config.dart';
 
 class MainPage extends StatefulWidget {
   const MainPage({super.key});
@@ -14,6 +15,31 @@ class MainPage extends StatefulWidget {
 }
 
 class _MainPage extends State<MainPage> {
+  final FirebaseRemoteConfig remoteConfig = FirebaseRemoteConfig.instance;
+  String welcomeTitle = '';
+  bool bannerUse = false;
+  int itemHeight = 50;
+
+  @override
+  void initState() {
+    super.initState();
+    remoteConfigInit();
+  }
+
+  Future<void> remoteConfigInit() async {
+    try {
+      await remoteConfig.fetchAndActivate();
+      if(!mounted) return;
+      setState(() {
+        welcomeTitle = remoteConfig.getString('welcome');
+        bannerUse = remoteConfig.getBool('banner');
+        itemHeight = remoteConfig.getInt('item_height');
+      });
+    } catch(e) {
+      debugPrint('RemoteConfig error: $e');
+    }
+  }
+
   Future<String> loadAsset() async {
     return await rootBundle.loadString('res/api/list.json');
   }
@@ -21,6 +47,8 @@ class _MainPage extends State<MainPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: bannerUse
+          ? AppBar(title: Text(welcomeTitle),) : null,
       body: FutureBuilder<String>(
           future: loadAsset(),
           builder: (context, snapshot) {
@@ -62,7 +90,7 @@ class _MainPage extends State<MainPage> {
                             }
                           },
                           child: SizedBox(
-                            height: 50,
+                            height: itemHeight.toDouble(),
                             child: Card(
                               child: Text(
                                 list['questions'][index]['title'].toString()
